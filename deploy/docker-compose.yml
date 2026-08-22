@@ -1,0 +1,19 @@
+services:
+  go2rtc:
+    image: ghcr.io/alexxit/go2rtc
+    ports:
+      - "1984:1984"
+      - "8555:8555/tcp"
+      - "8555:8555/udp"
+    volumes:
+      - ./go2rtc.yaml:/config/go2rtc.yaml
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file: ../.env
+    restart: unless-stopped

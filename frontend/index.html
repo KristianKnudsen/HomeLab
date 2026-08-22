@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pi Dashboard</title>
+<link rel="icon" href="/favicon.ico" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">
+    <img src="/favicon.svg" alt="Pi Dashboard">
+    <span class="nav-brand-name">Pi Dashboard</span>
+  </a>
+  <div class="nav-divider"></div>
+  <div class="nav-links">
+    <button class="nav-link active" data-page="clients">Clients</button>
+    <button class="nav-link" data-page="camerafeed">Camera Feed</button>
+  </div>
+</nav>
+
+<main>
+  <div class="page active" id="page-clients"></div>
+  <div class="page" id="page-camerafeed"></div>
+</main>
+
+<script type="module">
+  import { mount as mountClients    } from '/ui/pages/clients/script.js';
+  import { mount as mountCamerafeed } from '/ui/pages/camerafeed/script.js';
+
+  const pages = {
+    clients:    mountClients,
+    camerafeed: mountCamerafeed,
+  };
+
+  const pageEls = document.querySelectorAll('.page');
+  const navBtns = document.querySelectorAll('.nav-link');
+
+  let currentUnmount = null;
+
+  async function switchPage(id) {
+    if (currentUnmount) { currentUnmount(); currentUnmount = null; }
+
+    pageEls.forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
+    navBtns.forEach(b => b.classList.toggle('active', b.dataset.page === id));
+
+    if (pages[id]) {
+      currentUnmount = await pages[id](document.getElementById('page-' + id));
+    }
+  }
+
+  navBtns.forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.page)));
+
+  switchPage('clients');
+</script>
+</body>
+</html>

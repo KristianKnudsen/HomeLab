@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# credentials
+.env
+deploy/go2rtc.yaml
+
+# binaries
+deploy/go2rtc.exe
+
+# notebook has credentials in outputs
+notebook.ipynb

@@ -1,0 +1,10 @@
+api:
+  origin: '*'
+
+webrtc:
+  candidates:
+    - host.docker.internal:8555
+
+streams:
+  "1": rtsp://${NVR_USER}:${NVR_PASS}@${NVR_IP}:554/${NVR_RTSP_CHANNEL}#transport=tcp
+  # "2": rtsp://${NVR_USER}:${NVR_PASS}@${NVR_IP}:554/h264Preview_05_main#transport=tcp

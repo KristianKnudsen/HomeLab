@@ -1,0 +1,15 @@
+server:
+  port: 8081
+  cacheDir: ./filebrowser-data/tmp
+  database: ./filebrowser-data/filebrowser.sqlite
+  sources:
+    - path: ./storage-data
+      name: storage
+      config:
+        defaultEnabled: true
+        useLogicalSize: true
+
+users:
+  - username: admin
+    password: admin
+    admin: true

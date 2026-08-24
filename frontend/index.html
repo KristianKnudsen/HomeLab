@@ -19,21 +19,25 @@
   <div class="nav-links">
     <button class="nav-link active" data-page="clients">Clients</button>
     <button class="nav-link" data-page="camerafeed">Camera Feed</button>
+    <button class="nav-link" data-page="storage">Storage</button>
   </div>
 </nav>
 
 <main>
   <div class="page active" id="page-clients"></div>
   <div class="page" id="page-camerafeed"></div>
+  <div class="page" id="page-storage"></div>
 </main>
 
 <script type="module">
   import { mount as mountClients    } from '/ui/pages/clients/script.js';
   import { mount as mountCamerafeed } from '/ui/pages/camerafeed/script.js';
+  import { mount as mountStorage    } from '/ui/pages/storage/script.js';
 
   const pages = {
     clients:    mountClients,
     camerafeed: mountCamerafeed,
+    storage:    mountStorage,
   };
 
   const pageEls = document.querySelectorAll('.page');

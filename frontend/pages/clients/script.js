@@ -6,7 +6,7 @@ const REFRESH_MS = 10000;
 const activeTypes = new Set(['2ghz', '5ghz', 'wired']);
 
 export async function mount(container) {
-  const res = await fetch('/ui/pages/clients/index.html');
+  const res = await fetch('/ui/pages/clients/index.html', { cache: 'no-store' });
   container.innerHTML = await res.text();
 
   const setLive    = initLiveIcon(document.getElementById('liveChip'));

@@ -6,9 +6,19 @@ __pycache__/
 # credentials
 .env
 deploy/go2rtc.yaml
+deploy/filebrowser.local.yaml
 
 # binaries
 deploy/go2rtc.exe
+deploy/filebrowser.exe
+
+# runtime data / process artifacts
+*.pid
+*_stdout.log
+*_stderr.log
+deploy/cookies.txt
+deploy/storage-data/
+deploy/filebrowser-data/
 
 # notebook has credentials in outputs
 notebook.ipynb

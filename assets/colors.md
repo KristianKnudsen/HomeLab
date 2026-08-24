@@ -38,7 +38,7 @@ Gold (#EBBC64) is used like Claude uses terracotta — extremely sparingly. Only
 | Token | Hex | Use |
 |-------|-----|-----|
 | `--color-teal` | `#3D7A7A` | Links, secondary actions |
-| `--color-seafoam` | `#5CA898` | Success states |
+| `--color-seafoam` | `#5FAD6E` | Success states |
 | `--color-clay` | `#C85A4A` | Errors, destructive actions |
 
 ## Rules
@@ -66,7 +66,7 @@ Gold (#EBBC64) is used like Claude uses terracotta — extremely sparingly. Only
   --accent-gold-wash: rgba(235, 188, 100, 0.12);
   --accent-gold-text: #3D2E0A;
   --color-teal: #3D7A7A;
-  --color-seafoam: #5CA898;
+  --color-seafoam: #5FAD6E;
   --color-clay: #C85A4A;
 }
 ```

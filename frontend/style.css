@@ -13,7 +13,7 @@
   --accent-gold-wash:  rgba(235, 188, 100, 0.12);
   --accent-gold-text:  #3D2E0A;
   --color-teal:        #3D7A7A;
-  --color-seafoam:     #5CA898;
+  --color-seafoam:     #5FAD6E;
   --color-clay:        #C85A4A;
 }
 
@@ -147,6 +147,21 @@ main {
   font-size: 0.65rem;
   letter-spacing: 0.06em;
   color: var(--text-muted);
+}
+
+.live-chip .live-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 480px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* display:flex above would otherwise beat the browser's own
+   [hidden]{display:none} rule, since author CSS always wins over the UA
+   stylesheet regardless of specificity — making element.hidden a no-op. */
+.live-chip[hidden] {
+  display: none;
 }
 
 .live-icon {
@@ -409,7 +424,7 @@ main {
   border: 1px solid var(--border-default);
   border-radius: 8px;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
 }
 
 .camera-video {
@@ -430,4 +445,193 @@ main {
   background: rgba(0,0,0,0.5);
   padding: 3px 7px;
   border-radius: 4px;
+}
+
+/* ── Storage: upload button ── */
+.upload-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  padding: 5px 12px;
+  color: var(--text-secondary);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.upload-btn:hover         { border-color: var(--color-teal); color: var(--text-primary); }
+.upload-btn:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+
+/* ── Storage: section title as a folder-path breadcrumb ── */
+.title-crumb {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.title-crumb:hover:not(:disabled) { color: var(--text-primary); }
+.title-crumb:disabled             { cursor: default; }
+.title-crumb:focus-visible        { outline: 2px solid var(--color-teal); outline-offset: 2px; border-radius: 2px; }
+
+.title-crumb-sep {
+  color: var(--text-muted);
+  margin: 0 3px;
+}
+
+/* ── Storage: file/folder cards ── */
+.item-card { cursor: pointer; }
+.item-card .card-top { align-items: center; }
+
+.item-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--color-teal);
+}
+
+.item-card[data-type="file"] .item-icon { color: var(--text-secondary); }
+
+.item-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.delete-btn {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: color 0.15s;
+}
+
+.delete-btn:hover         { color: var(--color-clay); }
+.delete-btn:focus-visible { outline: 2px solid var(--color-clay); outline-offset: 2px; border-radius: 3px; }
+
+.delete-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* ── Storage: drag-and-drop upload ── */
+.dropzone {
+  position: relative;
+  border-radius: 8px;
+  transition: background 0.15s, outline-color 0.15s;
+  outline: 2px dashed transparent;
+  outline-offset: 4px;
+}
+
+.dropzone.dropzone-active {
+  background: var(--accent-gold-wash);
+  outline-color: var(--accent-gold);
+}
+
+/* ── Confirm dialog (replaces window.confirm/alert) ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: modal-fade-in 0.15s ease-out;
+}
+
+.modal {
+  background: var(--bg-slate);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 22px;
+  width: calc(100% - 48px);
+  max-width: 420px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  animation: modal-pop-in 0.15s ease-out;
+}
+
+.modal-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.modal-message {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 20px;
+  overflow-wrap: break-word;
+}
+
+.modal-input {
+  width: 100%;
+  background: var(--bg-charcoal);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 20px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  transition: border-color 0.15s;
+}
+
+.modal-input:focus { outline: none; border-color: var(--color-teal); }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.modal-btn {
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border-default);
+  background: none;
+  color: var(--text-secondary);
+  transition: background 0.15s, border-color 0.15s, color 0.15s, filter 0.15s;
+}
+
+.modal-cancel:hover         { border-color: var(--border-strong); color: var(--text-primary); }
+.modal-cancel:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+
+.modal-primary, .modal-danger {
+  color: var(--text-primary);
+  border-color: transparent;
+}
+
+.modal-primary          { background: var(--color-teal); }
+.modal-danger           { background: var(--color-clay); }
+.modal-primary:hover, .modal-danger:hover { filter: brightness(1.12); }
+.modal-primary:focus-visible, .modal-danger:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+
+@keyframes modal-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-pop-in  { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay, .modal { animation: none; }
 }

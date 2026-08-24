@@ -26,7 +26,7 @@ async function startStream(videoEl, streamId) {
 }
 
 export async function mount(container) {
-  const res = await fetch('/ui/pages/camerafeed/index.html');
+  const res = await fetch('/ui/pages/camerafeed/index.html', { cache: 'no-store' });
   container.innerHTML = await res.text();
 
   const grid = document.getElementById('cameraGrid');

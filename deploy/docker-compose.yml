@@ -9,6 +9,20 @@ services:
       - ./go2rtc.yaml:/config/go2rtc.yaml
     restart: unless-stopped
 
+  filebrowser:
+    image: gtstef/filebrowser:beta
+    volumes:
+      - ${STORAGE_PATH:-./storage-data}:/srv
+      - ./filebrowser:/home/filebrowser/data
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+    # Port is published for local dev, where api runs on the host via
+    # run.bat and reaches this container at localhost:8081 (set
+    # FILEBROWSER_URL accordingly in .env). When api itself also runs in
+    # compose, it can still reach this over the internal network as
+    # http://filebrowser:80 instead.
+
   api:
     build:
       context: ..
@@ -16,4 +30,6 @@ services:
     ports:
       - "8000:8000"
     env_file: ../.env
+    depends_on:
+      - filebrowser
     restart: unless-stopped

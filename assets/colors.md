@@ -40,6 +40,7 @@ Gold (#EBBC64) is used like Claude uses terracotta — extremely sparingly. Only
 | `--color-teal` | `#3D7A7A` | Links, secondary actions |
 | `--color-seafoam` | `#5FAD6E` | Success states |
 | `--color-clay` | `#C85A4A` | Errors, destructive actions |
+| `--color-violet` | `#8272A8` | Protected/system items (e.g. the storage users folder) |
 
 ## Rules
 
@@ -68,5 +69,6 @@ Gold (#EBBC64) is used like Claude uses terracotta — extremely sparingly. Only
   --color-teal: #3D7A7A;
   --color-seafoam: #5FAD6E;
   --color-clay: #C85A4A;
+  --color-violet: #8272A8;
 }
 ```

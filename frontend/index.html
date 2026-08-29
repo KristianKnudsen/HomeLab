@@ -10,55 +10,139 @@
 </head>
 <body>
 
-<nav>
-  <a class="nav-brand" href="/">
-    <img src="/favicon.svg" alt="Pi Dashboard">
-    <span class="nav-brand-name">Pi Dashboard</span>
-  </a>
-  <div class="nav-divider"></div>
-  <div class="nav-links">
-    <button class="nav-link active" data-page="clients">Clients</button>
-    <button class="nav-link" data-page="camerafeed">Camera Feed</button>
-    <button class="nav-link" data-page="storage">Storage</button>
-  </div>
-</nav>
+<div id="loginScreen" hidden></div>
 
-<main>
-  <div class="page active" id="page-clients"></div>
-  <div class="page" id="page-camerafeed"></div>
-  <div class="page" id="page-storage"></div>
-</main>
+<div id="app" hidden>
+  <nav>
+    <a class="nav-brand" href="/">
+      <img src="/favicon.svg" alt="Pi Dashboard">
+      <span class="nav-brand-name">Pi Dashboard</span>
+    </a>
+    <div class="nav-divider"></div>
+    <div class="nav-links">
+      <button class="nav-link" data-page="camerafeed">Camera Feed</button>
+      <button class="nav-link active" data-page="storage">Storage</button>
+    </div>
+    <button class="nav-logout" id="logoutBtn" type="button">Log out</button>
+  </nav>
+
+  <main>
+    <div class="page" id="page-camerafeed"></div>
+    <div class="page active" id="page-storage"></div>
+  </main>
+</div>
 
 <script type="module">
   import { mount as mountClients    } from '/ui/pages/clients/script.js';
   import { mount as mountCamerafeed } from '/ui/pages/camerafeed/script.js';
   import { mount as mountStorage    } from '/ui/pages/storage/script.js';
+  import { mount as mountUsers      } from '/ui/pages/users/script.js';
+  import { mountLoginForm } from '/ui/lib/loginForm.js';
+
+  const loginScreen = document.getElementById('loginScreen');
+  const appEl        = document.getElementById('app');
+  const mainEl        = appEl.querySelector('main');
+  const navLinksEl    = appEl.querySelector('.nav-links');
 
   const pages = {
-    clients:    mountClients,
     camerafeed: mountCamerafeed,
     storage:    mountStorage,
   };
 
-  const pageEls = document.querySelectorAll('.page');
-  const navBtns = document.querySelectorAll('.nav-link');
+  // Every routable page has a canonical URL — the router below keeps the
+  // address bar in sync so refresh/back/forward and direct links all land
+  // on the right screen without a full page reload.
+  const PAGE_TO_PATH = { storage: '/storage', camerafeed: '/camerafeed', clients: '/clients', users: '/users' };
+  const PATH_TO_PAGE = { '/': 'storage', '/camerafeed': 'camerafeed', '/clients': 'clients', '/users': 'users' };
+
+  // Storage is the one page with a variable-depth URL (/storage/users/alice
+  // etc, tracking the open folder) — it owns that part of the address bar
+  // itself (see storage/script.js). Everywhere else has one fixed path.
+  function pageIdForPath(pathname) {
+    if (pathname === '/storage' || pathname.startsWith('/storage/')) return 'storage';
+    const id = PATH_TO_PAGE[pathname];
+    return id && pages[id] ? id : 'storage';
+  }
 
   let currentUnmount = null;
 
-  async function switchPage(id) {
+  async function switchPage(id, { push = true } = {}) {
+    if (!pages[id]) id = 'storage';
     if (currentUnmount) { currentUnmount(); currentUnmount = null; }
 
-    pageEls.forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
-    navBtns.forEach(b => b.classList.toggle('active', b.dataset.page === id));
+    appEl.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
+    appEl.querySelectorAll('.nav-link').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+
+    // Skip touching the URL when we're just syncing TO an already-correct
+    // storage deep link (initial boot, or popstate within storage) — that
+    // URL is exactly what storage/script.js needs to read to open the
+    // right folder. Every other case gets the page's fixed canonical path.
+    const alreadyOnStorageUrl = id === 'storage' && (location.pathname === '/storage' || location.pathname.startsWith('/storage/'));
+    if (push || !alreadyOnStorageUrl) {
+      const path = PAGE_TO_PATH[id] || '/storage';
+      if (push) history.pushState({ page: id }, '', path);
+      else history.replaceState({ page: id }, '', path);
+    }
 
     if (pages[id]) {
       currentUnmount = await pages[id](document.getElementById('page-' + id));
     }
   }
 
-  navBtns.forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.page)));
+  window.addEventListener('popstate', () => switchPage(pageIdForPath(location.pathname), { push: false }));
 
-  switchPage('clients');
+  // Admin-only pages aren't in the static markup at all — added here so a
+  // member never even has the nav button, not just a hidden one.
+  function addNavPage(id, label, mountFn, { atStart = false } = {}) {
+    pages[id] = mountFn;
+
+    const btn = document.createElement('button');
+    btn.className = 'nav-link';
+    btn.dataset.page = id;
+    btn.textContent = label;
+    if (atStart) navLinksEl.insertBefore(btn, navLinksEl.firstChild);
+    else navLinksEl.appendChild(btn);
+
+    const pageDiv = document.createElement('div');
+    pageDiv.className = 'page';
+    pageDiv.id = 'page-' + id;
+    mainEl.appendChild(pageDiv);
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await fetch('/auth/logout', { method: 'POST' });
+    window.location.reload();
+  });
+
+  async function boot() {
+    const res = await fetch('/auth/me', { cache: 'no-store' });
+    const data = await res.json();
+
+    if (!data.authenticated) {
+      appEl.hidden = true;
+      loginScreen.hidden = false;
+      mountLoginForm(loginScreen, () => window.location.reload());
+      return;
+    }
+
+    loginScreen.hidden = true;
+    appEl.hidden = false;
+    if (data.role === 'admin') {
+      addNavPage('clients', 'Clients', mountClients, { atStart: true });
+      addNavPage('users', 'Users', mountUsers);
+    }
+
+    // Wired after addNavPage() so any dynamically-added buttons get the
+    // same click handler as the static ones, once.
+    appEl.querySelectorAll('.nav-link').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.page)));
+
+    // push: false — we're rendering whatever URL the browser already has
+    // (or normalizing an unknown/unauthorized one via replaceState), not
+    // navigating to a new one.
+    switchPage(pageIdForPath(location.pathname), { push: false });
+  }
+
+  boot();
 </script>
 </body>
 </html>

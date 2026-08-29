@@ -30,6 +30,8 @@ services:
     ports:
       - "8000:8000"
     env_file: ../.env
+    volumes:
+      - ${DB_DATA_PATH:-./data}:/app/data
     depends_on:
       - filebrowser
     restart: unless-stopped

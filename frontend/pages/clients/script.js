@@ -103,7 +103,7 @@ export async function mount(container) {
     abortCtrl = new AbortController();
     setLive('loading');
     try {
-      const r = await fetch('/clients', { signal: abortCtrl.signal });
+      const r = await fetch('/clients/list', { signal: abortCtrl.signal });
       if (!r.ok) throw new Error(r.status);
       allClients = await r.json();
       applyFilter();

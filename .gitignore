@@ -20,5 +20,9 @@ deploy/cookies.txt
 deploy/storage-data/
 deploy/filebrowser-data/
 
+# user database (password hashes) — never committed
+/data/
+deploy/data/
+
 # notebook has credentials in outputs
 notebook.ipynb

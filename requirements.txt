@@ -3,3 +3,5 @@ python-dotenv
 uvicorn==0.52.3
 asusrouter==1.21.3
 aiohttp==3.14.3
+bcrypt==5.0.0
+cryptography==50.0.1
